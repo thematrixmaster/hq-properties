@@ -11,6 +11,8 @@ use rocket::serde::{json::Json, Serialize, Deserialize};
 use rocket::response::status::{NotFound, NoContent, Created};
 
 use super::{DbConn, ApiError};
+use crate::auth::Admin;
+use crate::uploads::uploaded_image_path;
 
 #[derive(Queryable, Selectable, Serialize, Deserialize)]
 #[serde(crate = "rocket::serde")]
@@ -71,6 +73,15 @@ impl Post {
         }).await
     }
 
+    pub async fn count_with_img_url(url: String, conn: &DbConn) -> QueryResult<i64> {
+        conn.run(move |c| {
+            all_posts
+                .filter(posts::img_url.eq(url))
+                .count()
+                .get_result::<i64>(c)
+        }).await
+    }
+
     pub async fn insert(post: NewPost, conn: &DbConn) -> QueryResult<Post> {
         conn.run(move |c| {
             diesel::insert_into(all_posts)
@@ -127,7 +138,7 @@ pub async fn get_all(
 }
 
 #[post("/", format = "json", data = "<post>")]
-pub async fn new(conn: DbConn, post: Json<NewPost>) -> Result<Created<Json<Post>>, Json<ApiError>> {
+pub async fn new(_admin: Admin, conn: DbConn, post: Json<NewPost>) -> Result<Created<Json<Post>>, Json<ApiError>> {
     Post::insert(post.into_inner(), &conn)
         .await
         .map(|a| Created::new("/").body(Json(a)))
@@ -136,12 +147,26 @@ pub async fn new(conn: DbConn, post: Json<NewPost>) -> Result<Created<Json<Post>
         })
 }
 
+/// Deletes a post. If its image was uploaded through the admin panel and no other
+/// post uses it, the image file is removed too.
 #[delete("/<id>")]
-pub async fn destroy(conn: DbConn, id: i32) -> Result<NoContent, NotFound<Json<ApiError>>> {
-    Post::delete_with_id(id, &conn) 
+pub async fn destroy(_admin: Admin, conn: DbConn, id: i32) -> Result<NoContent, NotFound<Json<ApiError>>> {
+    let post = Post::get_with_id(id, &conn)
         .await
-        .map(|_| NoContent)
-        .map_err(|e| {
-            NotFound(Json(ApiError { details: e.to_string() }))
-        })
+        .map_err(|e| NotFound(Json(ApiError { details: e.to_string() })))?;
+
+    Post::delete_with_id(id, &conn)
+        .await
+        .map_err(|e| NotFound(Json(ApiError { details: e.to_string() })))?;
+
+    if let Some(path) = uploaded_image_path(&post.img_url) {
+        let still_used = Post::count_with_img_url(post.img_url.clone(), &conn).await.unwrap_or(1) > 0;
+        if !still_used {
+            if let Err(e) = rocket::tokio::fs::remove_file(&path).await {
+                eprintln!("[posts] could not remove image {}: {}", path.display(), e);
+            }
+        }
+    }
+
+    Ok(NoContent)
 }

@@ -23,6 +23,23 @@ Professional real estate agent website
 2. Install dependencies: `pnpm i`
 3. Start the development server: `pnpm dev`
 
+### Setup admin panel (after API setup)
+The admin panel (`admin/`, served at admin.hqproperties.ca) moderates testimonials, manages
+posts and shows contact/buyer/seller form submissions. It authenticates against the API with
+a single admin password.
+1. Before starting the API, set an admin password hash in the shell running it:
+   ```bash
+   cd backend
+   export ADMIN_PASSWORD_HASH="$(echo 'my-dev-password' | cargo run -q --features build-api --bin api hash-password)"
+   make run_api
+   ```
+   Optional email alerts: also export `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `NOTIFY_TO`.
+2. `cd admin && cp .env.example .env`
+3. Install dependencies: `pnpm i` (commit the generated `pnpm-lock.yaml`)
+4. Start the development server: `pnpm dev`, then open http://localhost:5174
+
+Uploaded post images are written to `backend/static/images/` in development.
+
 ### Setup filewatcher (after API setup)
 1. `cd backend`
 2. Source the `env.sh` file

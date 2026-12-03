@@ -11,7 +11,7 @@ export const load = async ({ fetch, params }) => {
 	const page: number = parseInt(params.slug) ?? 1;
 	const offset: number = (page - 1) * LIMIT;
 
-	await fetch(`${PUBLIC_SERVER_URL}/reviews?limit=${LIMIT}&offset=${offset}&published=false`)
+	await fetch(`${PUBLIC_SERVER_URL}/reviews?limit=${LIMIT}&offset=${offset}`)
 		.then((resp) => resp.json())
 		.then((r) => {
 			size = r.size;

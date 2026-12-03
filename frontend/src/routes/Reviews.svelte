@@ -12,7 +12,7 @@
 	let reviews: any = [];
 
 	onMount(async () => {
-		fetch(PUBLIC_SERVER_URL + '/reviews?limit=6&offset=0&published=false', {
+		fetch(PUBLIC_SERVER_URL + '/reviews?limit=6&offset=0', {
 			method: 'GET',
 			headers: { Accept: 'application/json' }
 		})

@@ -11,6 +11,8 @@ use rocket::serde::{json::Json, Deserialize, Serialize};
 use rocket::response::status::{Created, NoContent, NotFound};
 
 use super::{DbConn, ApiError};
+use crate::auth::Admin;
+use crate::notify;
 
 #[derive(Queryable, Selectable, Serialize, Deserialize)]
 #[serde(crate = "rocket::serde")]
@@ -94,7 +96,7 @@ impl ContactMessage {
 }
 
 #[get("/<id>")]
-pub async fn get(conn: DbConn, id: i32) -> Result<Json<ContactMessage>, NotFound<Json<ApiError>>> {
+pub async fn get(_admin: Admin, conn: DbConn, id: i32) -> Result<Json<ContactMessage>, NotFound<Json<ApiError>>> {
     ContactMessage::get_with_id(id, &conn)
         .await
         .map(Json)
@@ -107,6 +109,7 @@ pub async fn get(conn: DbConn, id: i32) -> Result<Json<ContactMessage>, NotFound
 
 #[get("/?<limit>&<offset>")]
 pub async fn get_all(
+    _admin: Admin,
     conn: DbConn,
     limit: Option<u8>,
     offset: Option<u32>,
@@ -129,16 +132,25 @@ pub async fn get_all(
 
 #[post("/", format = "json", data = "<message>")]
 pub async fn new(conn: DbConn, message: Json<NewContactMessage>) -> Result<Created<Json<ContactMessage>>, Json<ApiError>> {
-    ContactMessage::insert(message.into_inner(), &conn)
+    let m = ContactMessage::insert(message.into_inner(), &conn)
         .await
-        .map(|a| Created::new("/").body(Json(a)))
-        .map_err(|e| {
-            Json(ApiError { details: e.to_string() })
-        })
+        .map_err(|e| Json(ApiError { details: e.to_string() }))?;
+
+    notify::send(
+        format!("New message from {}", m.name),
+        format!(
+            "New message from the contact form on hqproperties.ca:\n\n{}\n\n{}\n\nView in admin: {}\n",
+            notify::fields(&[("Name", Some(m.name.as_str())), ("Email", Some(m.email.as_str())), ("Phone", Some(m.phone.as_str()))]),
+            m.body,
+            notify::admin_url("/inbox"),
+        ),
+    );
+
+    Ok(Created::new("/").body(Json(m)))
 }
 
 #[delete("/<id>")]
-pub async fn destroy(conn: DbConn, id: i32) -> Result<NoContent, NotFound<Json<ApiError>>> {
+pub async fn destroy(_admin: Admin, conn: DbConn, id: i32) -> Result<NoContent, NotFound<Json<ApiError>>> {
     ContactMessage::delete_with_id(id, &conn) 
         .await
         .map(|_| NoContent)

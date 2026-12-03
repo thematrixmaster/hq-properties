@@ -27,6 +27,7 @@ macro_rules! run_test {
 
         rocket::async_test(async move {
             let $client = Client::tracked(make_rocket()).await.expect("Rocket client");
+            crate::tests::login_as_admin(&$client).await;
             let db = DbConn::get_one($client.rocket()).await;
             let $conn = db.expect("failed to get database connection for testing");
             Video::delete_all(&$conn).await.expect("failed to delete all videos for testing");
