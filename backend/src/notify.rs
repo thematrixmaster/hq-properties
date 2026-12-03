@@ -1,6 +1,5 @@
-//! Email alerts for new inbox submissions (contact form, buyer and seller
-//! guides). Testimonials deliberately do not send mail: they are not
-//! time-sensitive and the admin sidebar already badges the pending count.
+//! Email alerts for new submissions: testimonials awaiting approval, and inbox
+//! items (contact form, buyer and seller guides).
 //!
 //! Configured via env vars (all optional; when any is missing, alerts are skipped):
 //!   SMTP_HOST      e.g. smtp.resend.com (implicit TLS on port 465)

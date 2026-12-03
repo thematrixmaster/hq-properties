@@ -13,6 +13,7 @@ use rocket::response::status::{Created, NoContent, NotFound};
 
 use super::{DbConn, ApiError};
 use crate::auth::Admin;
+use crate::notify;
 
 #[derive(Queryable, Selectable, Serialize, Deserialize)]
 #[serde(crate = "rocket::serde")]
@@ -183,9 +184,19 @@ pub async fn new(conn: DbConn, review: Json<NewReview>) -> Result<Created<Json<R
         .await
         .map_err(|e| Json(ApiError { details: e.to_string() }))?;
 
-    // No email alert for testimonials: they are not time-sensitive and the
-    // sidebar badge already shows how many are awaiting approval. Only inbox
-    // submissions (contact, buyer, seller) send mail.
+    notify::send(
+        format!("New testimonial from {} {} (awaiting approval)", created.first_name, created.last_name),
+        format!(
+            "A new testimonial was submitted on hqproperties.ca. It will not appear on the website until you approve it.\n\n{}\n\n{}\n\nReview it: {}\n",
+            notify::fields(&[
+                ("Name", Some(format!("{} {}", created.first_name, created.last_name).as_str())),
+                ("Show as anonymous", Some(if created.anonymous { "yes" } else { "no" })),
+            ]),
+            created.body,
+            notify::admin_url("/reviews"),
+        ),
+    );
+
     Ok(Created::new("/").body(Json(created)))
 }
 
