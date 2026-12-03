@@ -8,6 +8,10 @@ pub mod test_admin;
 use rocket::http::{ContentType, Status};
 use rocket::local::asynchronous::Client;
 
+/// Serialises every test in this binary: all modules share one database,
+/// and several of them assert on whole-table counts.
+pub static DB_LOCK: parking_lot::Mutex<()> = parking_lot::const_mutex(());
+
 pub const TEST_ADMIN_PASSWORD: &str = "correct horse battery staple";
 
 /// Sets ADMIN_PASSWORD_HASH for the test process (once).

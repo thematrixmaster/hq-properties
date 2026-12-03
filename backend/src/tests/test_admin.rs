@@ -7,7 +7,7 @@ use crate::tests::{ensure_admin_password, login_as_admin};
 use rocket::http::{ContentType, Status};
 use rocket::local::asynchronous::Client;
 
-static DB_LOCK: parking_lot::Mutex<()> = parking_lot::const_mutex(());
+use crate::tests::DB_LOCK;
 
 macro_rules! run_test {
     (|$client:ident, $conn:ident| $block:expr) => ({
