@@ -25,12 +25,6 @@ reqwest = { version = "0.11", features = ["blocking", "json"], optional = true }
 diesel_migrations = { version = "2.1.0", features = ["postgres"], optional = true }
 termion = { version = "*", optional = true }
 
-[dependencies.rocket_contrib]
-version = "0.4.10"
-default-features = false
-features = ["json"]
-optional = true
-
 [dependencies.rocket_cors]
 git = "https://github.com/lawliet89/rocket_cors"
 branch = "master"
@@ -40,7 +34,7 @@ optional = true
 path = "src/lib.rs"
 
 [features]
-build-api = ["rocket_contrib", "rocket_cors", "diesel_migrations"]
+build-api = ["rocket_cors", "diesel_migrations"]
 build-fw = ["csv", "notify", "reqwest"]
 build-seed_db = ["termion"]
 
