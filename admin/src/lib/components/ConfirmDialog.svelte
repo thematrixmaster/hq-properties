@@ -14,7 +14,7 @@
 <svelte:window on:keydown={(e) => $confirmRequest && e.key === 'Escape' && close(false)} />
 
 {#if $confirmRequest}
-	<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
+	<!-- svelte-ignore a11y-click-events-have-key-events -->
 	<div class="backdrop" on:click|self={() => close(false)}>
 		<div class="dialog card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
 			<h2 id="confirm-title">{$confirmRequest.title}</h2>

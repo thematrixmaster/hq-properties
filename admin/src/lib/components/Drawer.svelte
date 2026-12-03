@@ -13,7 +13,7 @@
 <svelte:window on:keydown={(e) => open && e.key === 'Escape' && close()} />
 
 {#if open}
-	<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
+	<!-- svelte-ignore a11y-click-events-have-key-events -->
 	<div class="backdrop" transition:fade={{ duration: 150 }} on:click={close} />
 	<aside
 		class="drawer"
