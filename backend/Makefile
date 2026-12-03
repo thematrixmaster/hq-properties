@@ -32,7 +32,7 @@ setup:
 	rustup override set $$(cat .rustup)
 
 test: has_secrets has_postgres
-	cargo test --features build-api --bin api
+	cargo test --features build-api --lib --bin api
 
 run_api: has_secrets has_postgres
 	cargo run --features build-api --bin api
