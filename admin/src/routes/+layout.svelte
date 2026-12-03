@@ -148,6 +148,7 @@
 	.bottom button {
 		display: flex;
 		align-items: center;
+		min-width: 0;
 		gap: 0.75rem;
 		padding: 0.65rem 0.75rem;
 		font-weight: 700;
@@ -169,6 +170,7 @@
 	}
 	.badge {
 		margin-left: auto;
+		flex: none;
 		min-width: 1.5rem;
 		padding: 0.05rem 0.45rem;
 		font-size: 0.75rem;
@@ -191,8 +193,11 @@
 
 	main {
 		min-width: 0;
-		padding: 2.5rem 3rem 4rem;
-		max-width: 75rem;
+		width: 100%;
+		max-width: var(--content-max);
+		/* Centre the content instead of letting it hug the sidebar on wide screens. */
+		margin-inline: auto;
+		padding: var(--page-pad-y) var(--page-pad-x) 4rem;
 	}
 
 	.loading {
@@ -202,8 +207,9 @@
 		color: var(--color-text-muted);
 	}
 
-	/* Phones and narrow tablets: sidebar becomes a top bar with a dropdown menu. */
-	@media (max-width: 800px) {
+	/* Phones and tablets: the sidebar becomes a sticky top bar with a dropdown.
+	   Below 1024px a 15rem sidebar left too little room for the data tables. */
+	@media (max-width: 1024px) {
 		.shell {
 			grid-template-columns: 1fr;
 		}
@@ -211,7 +217,7 @@
 			z-index: 20;
 			height: auto;
 			gap: 0;
-			padding: 1rem 1.25rem;
+			padding: 0.85rem var(--page-pad-x);
 			border-right: none;
 			border-bottom: 1px solid var(--color-line);
 		}
@@ -221,6 +227,13 @@
 		.logo :global(.tag) {
 			display: none;
 		}
+		.logo :global(.name) {
+			font-size: 1.35rem;
+		}
+		.logo :global(.sub) {
+			font-size: 0.85rem;
+			margin-top: 0.1rem;
+		}
 		.menu-toggle {
 			display: inline-flex;
 		}
@@ -228,13 +241,14 @@
 		.bottom {
 			display: none;
 		}
+		/* The menu drops over the page rather than pushing it down. */
 		aside.open nav,
 		aside.open .bottom {
 			display: flex;
 			margin-top: 1rem;
 		}
 		main {
-			padding: 1.5rem 1.25rem 3rem;
+			padding: var(--page-pad-y) var(--page-pad-x) 3rem;
 		}
 	}
 </style>

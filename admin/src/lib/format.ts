@@ -30,8 +30,8 @@ export function timeAgo(s: string) {
 
 export const kindLabel: Record<InboxItem['kind'], string> = {
 	contact: 'Message',
-	buyer: 'Buyer guide',
-	seller: 'Seller guide'
+	buyer: 'Buyer',
+	seller: 'Seller'
 };
 
 export function inboxName(item: InboxItem) {

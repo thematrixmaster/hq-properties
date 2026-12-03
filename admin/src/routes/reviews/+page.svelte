@@ -304,6 +304,13 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 1.25rem;
 	}
+	/* The drawer is full width on a phone, where two name columns are too tight. */
+	@media (max-width: 560px) {
+		.row {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+	}
 	.checkbox {
 		margin-bottom: 2rem;
 	}

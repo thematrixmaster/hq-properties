@@ -62,7 +62,7 @@
 	{:else if recent.length === 0}
 		<div class="card empty">No messages yet.</div>
 	{:else}
-		<ul class="card">
+		<ul class="card flush">
 			{#each recent as item (item.kind + item.data.id)}
 				<li>
 					<a href={`/inbox?open=${item.kind}-${item.data.id}`}>
@@ -80,13 +80,15 @@
 <style lang="scss">
 	.stats {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-		gap: 1rem;
-		margin-bottom: 2.5rem;
+		/* 4 across on a laptop, 2 on a tablet, 1 on a phone, with no orphan tile. */
+		grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+		gap: var(--gap);
+		margin-bottom: var(--gap-lg);
 	}
 	.stat {
 		display: flex;
 		flex-direction: column;
+		min-width: 0;
 		gap: 0.4rem;
 		text-decoration: none;
 		transition: border-color 0.15s;
@@ -104,6 +106,7 @@
 	.label {
 		display: flex;
 		align-items: center;
+		min-width: 0;
 		gap: 0.5rem;
 		font-size: 0.8rem;
 		font-weight: 700;
@@ -112,22 +115,25 @@
 		color: var(--color-text-muted);
 	}
 	.value {
-		font-size: 2.6rem;
+		font-size: clamp(2rem, 1.4rem + 2vw, 2.6rem);
 		font-weight: 800;
 		line-height: 1.1;
 	}
 	.hint {
 		font-size: 0.9rem;
 		color: var(--color-text-muted);
+		min-width: 0;
 	}
 
 	.section-title {
 		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 1rem;
 		justify-content: space-between;
 		align-items: baseline;
-		margin-bottom: 1rem;
+		margin-bottom: var(--gap);
 		& h2 {
-			text-transform: uppercase;
+			min-width: 0;
 		}
 	}
 	ul {
@@ -139,23 +145,33 @@
 		border-top: 1px solid var(--color-line);
 	}
 	li a {
+		width: 100%;
 		display: grid;
-		grid-template-columns: 7.5rem 11rem 1fr auto;
-		gap: 1rem;
+		/* Fixed pill column keeps every name on the same left edge. minmax(0, …)
+		   is what lets the text tracks shrink: a plain `1fr` or a rem minimum
+		   makes the row overflow instead of ellipsing. */
+		grid-template-columns: minmax(var(--pill-col), max-content) minmax(0, 1fr) minmax(0, 2fr) minmax(0, auto);
+		gap: var(--gap);
 		align-items: center;
-		padding: 0.8rem 0;
+		padding: 0.8rem var(--gap-md);
 		text-decoration: none;
 		&:hover .name {
 			color: var(--color-theme-1);
 		}
+		/* Belt and braces: no child may force the row wider than the card. */
+		& > :global(*) {
+			min-width: 0;
+		}
 	}
 	.name {
 		font-weight: 700;
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.summary {
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -163,13 +179,36 @@
 	.when {
 		font-size: 0.85rem;
 		white-space: nowrap;
+		justify-self: end;
 	}
-	@media (max-width: 700px) {
+	/* Tablet: the one-line summary is the first thing to go. */
+	@media (max-width: 900px) {
 		li a {
-			grid-template-columns: auto 1fr auto;
+			grid-template-columns: minmax(var(--pill-col), max-content) minmax(0, 1fr) minmax(0, auto);
 		}
 		.summary {
 			display: none;
+		}
+	}
+	/* Phone: name and time on top, kind underneath, nothing clipped. */
+	@media (max-width: 560px) {
+		li a {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 0.3rem var(--gap-sm);
+			padding: 0.75rem var(--gap-md);
+		}
+		.name {
+			grid-column: 1;
+			grid-row: 1;
+		}
+		.when {
+			grid-column: 2;
+			grid-row: 1;
+		}
+		li a :global(.pill) {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			justify-self: start;
 		}
 	}
 </style>

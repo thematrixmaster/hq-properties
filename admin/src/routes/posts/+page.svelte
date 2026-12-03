@@ -155,7 +155,6 @@
 	<form id="new-post" on:submit|preventDefault={publish}>
 		<div class="field">
 			<span class="label">Image</span>
-			<!-- svelte-ignore a11y-no-static-element-interactions -->
 			<div
 				class="dropzone"
 				class:over={dragOver}
@@ -225,8 +224,8 @@
 <style lang="scss">
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-		gap: 1rem;
+		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+		gap: var(--gap);
 	}
 	.post {
 		display: flex;
@@ -259,6 +258,7 @@
 			color: var(--color-text-muted);
 			display: -webkit-box;
 			-webkit-line-clamp: 3;
+			line-clamp: 3;
 			-webkit-box-orient: vertical;
 			overflow: hidden;
 		}

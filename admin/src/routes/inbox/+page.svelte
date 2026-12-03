@@ -21,8 +21,8 @@
 	const filters: { id: InboxKind | 'all'; label: string }[] = [
 		{ id: 'all', label: 'All' },
 		{ id: 'contact', label: 'Messages' },
-		{ id: 'buyer', label: 'Buyer guide' },
-		{ id: 'seller', label: 'Seller guide' }
+		{ id: 'buyer', label: 'Buyers' },
+		{ id: 'seller', label: 'Sellers' }
 	];
 
 	let kind: InboxKind | 'all' = 'all';
@@ -57,19 +57,6 @@
 
 	const toggle = (item: InboxItem) => (openKey = openKey === keyOf(item) ? null : keyOf(item));
 
-	function replyLink(item: InboxItem) {
-		const subject =
-			item.kind === 'contact'
-				? 'Re: your message on hqproperties.ca'
-				: item.kind === 'buyer'
-				? "Your buyer's guide from HQ Properties"
-				: "Your seller's guide from HQ Properties";
-		const first = item.kind === 'contact' ? item.data.name.split(' ')[0] : item.data.first_name;
-		return `mailto:${item.data.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-			`Hi ${first},\n\n`
-		)}`;
-	}
-
 	async function remove(item: InboxItem) {
 		const ok = await confirmAction(
 			'Delete this entry?',
@@ -98,7 +85,7 @@
 
 <PageHeader
 	title="Inbox"
-	subtitle="Messages from the contact form and requests for the buyer's and seller's guides."
+	subtitle="Everyone who has contacted you through the website."
 />
 
 <div class="tabs" role="tablist">
@@ -157,13 +144,6 @@
 						{/if}
 
 						<div class="actions">
-							<a class="button" href={replyLink(item)}><Icon name="mail" /> Reply by email</a>
-							{#if item.data.phone}
-								<a class="button secondary" href={`tel:${item.data.phone}`}>
-									<Icon name="phone" /> Call
-								</a>
-							{/if}
-							<span class="spacer" />
 							<button
 								class="danger small"
 								disabled={busyKey === keyOf(item)}
@@ -192,7 +172,7 @@
 
 <style lang="scss">
 	.tabs {
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--gap-md);
 	}
 	.list {
 		list-style: none;
@@ -211,10 +191,12 @@
 	.row {
 		width: 100%;
 		display: grid;
-		grid-template-columns: 7.5rem 12rem 1fr auto auto;
-		gap: 1rem;
+		/* Fixed pill column keeps every name on the same left edge; minmax(0, …)
+		   lets the text tracks shrink instead of overflowing the row. */
+		grid-template-columns: minmax(var(--pill-col), max-content) minmax(0, 1fr) minmax(0, 2fr) minmax(0, auto) auto;
+		gap: var(--gap);
 		align-items: center;
-		padding: 0.9rem 1.5rem;
+		padding: 0.9rem var(--gap-md);
 		text-align: left;
 		font-weight: 400;
 		background: none;
@@ -224,14 +206,19 @@
 			box-shadow: none;
 			background: var(--color-glass);
 		}
+		& > :global(*) {
+			min-width: 0;
+		}
 	}
 	.name {
 		font-weight: 700;
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.summary {
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -242,6 +229,7 @@
 	}
 	.chevron {
 		display: flex;
+		flex: none;
 		color: var(--color-text-muted);
 		transition: transform 0.15s;
 	}
@@ -250,7 +238,7 @@
 	}
 
 	.detail {
-		padding: 0.25rem 1.5rem 1.5rem 1.5rem;
+		padding: 0.25rem var(--gap-md) var(--gap-md);
 	}
 	dl {
 		display: grid;
@@ -272,6 +260,7 @@
 	}
 	blockquote {
 		margin: 0 0 1.25rem 0;
+		overflow-wrap: anywhere;
 		padding: 1rem 1.25rem;
 		white-space: pre-line;
 		line-height: 1.55;
@@ -283,28 +272,59 @@
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		align-items: center;
-	}
-	.spacer {
-		flex: 1;
+		justify-content: flex-end;
 	}
 
-	@media (max-width: 700px) {
+	/* Tablet: drop the summary, keep the row on one line. */
+	@media (max-width: 900px) {
 		.row {
-			grid-template-columns: auto 1fr auto;
-			padding: 0.9rem 1rem;
+			grid-template-columns: minmax(var(--pill-col), max-content) minmax(0, 1fr) minmax(0, auto) auto;
 		}
-		.summary,
+		.summary {
+			display: none;
+		}
+	}
+	/* Phone: stack name/time over the kind pill so nothing is clipped. */
+	@media (max-width: 560px) {
+		.row {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 0.3rem var(--gap-sm);
+			padding: 0.75rem var(--page-pad-x);
+		}
 		.chevron {
 			display: none;
 		}
+		.name {
+			grid-column: 1;
+			grid-row: 1;
+		}
+		.when {
+			grid-column: 2;
+			grid-row: 1;
+			justify-self: end;
+		}
+		.row :global(.pill) {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			justify-self: start;
+		}
 		.detail {
-			padding: 0.25rem 1rem 1.25rem;
+			padding: 0.25rem var(--page-pad-x) 1.25rem;
 		}
 		dl {
 			grid-template-columns: 1fr;
 			gap: 0.15rem;
 			& dd {
 				margin-bottom: 0.5rem;
+			}
+		}
+		blockquote {
+			padding: 0.85rem 1rem;
+		}
+		.actions {
+			& :global(button),
+			& :global(a) {
+				flex: 1 1 auto;
 			}
 		}
 	}
