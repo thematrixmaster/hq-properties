@@ -101,7 +101,14 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
 
     let connection = &mut establish_connection();
-    let _ = run_migrations(connection);
+    // Each migration runs in its own transaction, so a failure leaves the schema at the
+    // previous version, which this binary's queries don't match. Stop with a clear
+    // error (the container restarts and `docker-compose logs api` shows why) instead
+    // of serving requests against the wrong schema.
+    if let Err(e) = run_migrations(connection) {
+        eprintln!("[startup] database migration failed: {}", e);
+        std::process::exit(1);
+    }
 
     let allowed_origins = AllowedOrigins::some_exact(&[
         "http://localhost:5173",
