@@ -7,10 +7,13 @@ publish = false
 
 [dependencies]
 
-openssl = "*"
+# The musl build image (clux/muslrust) no longer ships static OpenSSL or libpq,
+# so both are compiled from source: `vendored` OpenSSL and `bundled` libpq.
+openssl = { version = "0.10", features = ["vendored"] }
+pq-sys = { version = "0.6", features = ["bundled"] }
 dotenvy = "0.15.0"
 diesel-derive-enum = { version = "2.0.1", features = ["postgres"] }
-diesel = { version = "2.1.0", features = ["postgres", "chrono", "r2d2"] }
+diesel = { version = "~2.2", features = ["postgres", "chrono", "r2d2"] }
 rocket = { version = "0.5.0", "features"=["json", "secrets"] }
 rocket_sync_db_pools = { version = "0.1.0", features = ["diesel_postgres_pool"] }
 chrono = { version = "0.4.20", default-features = false, features = ["clock", "std", "serde"] }
@@ -22,7 +25,7 @@ csv = { version = "1.2.2", optional = true }
 notify = { version = "6.0.0", features = ["serde"], optional = true }
 reqwest = { version = "0.11", features = ["blocking", "json"], optional = true }
 
-diesel_migrations = { version = "2.1.0", features = ["postgres"], optional = true }
+diesel_migrations = { version = "~2.2", features = ["postgres"], optional = true }
 termion = { version = "*", optional = true }
 
 [dependencies.rocket_cors]
