@@ -4,13 +4,14 @@ name = "backend_api"
 version = "0.1.0"
 edition = "2018"
 publish = false
+# Resolver 2 keeps the musl-only features below out of other targets (resolver 1,
+# the 2018-edition default, would leak `bundled` into macOS builds and break linking).
+resolver = "2"
 
 [dependencies]
 
-# The musl build image (clux/muslrust) no longer ships static OpenSSL or libpq,
-# so both are compiled from source: `vendored` OpenSSL and `bundled` libpq.
-openssl = { version = "0.10", features = ["vendored"] }
-pq-sys = { version = "0.6", features = ["bundled"] }
+openssl = "0.10"
+pq-sys = "0.6"
 dotenvy = "0.15.0"
 diesel-derive-enum = { version = "2.0.1", features = ["postgres"] }
 diesel = { version = "~2.2", features = ["postgres", "chrono", "r2d2"] }
@@ -32,6 +33,14 @@ termion = { version = "*", optional = true }
 git = "https://github.com/lawliet89/rocket_cors"
 branch = "master"
 optional = true
+
+# The musl build image (clux/muslrust) no longer ships static OpenSSL or libpq,
+# so for musl (the Docker/CI build) both are compiled from source. Elsewhere,
+# e.g. macOS development, the system libraries are used: bundled libpq does
+# not link on macOS arm64.
+[target.'cfg(target_env = "musl")'.dependencies]
+openssl = { version = "0.10", features = ["vendored"] }
+pq-sys = { version = "0.6", features = ["bundled"] }
 
 [lib]
 path = "src/lib.rs"
