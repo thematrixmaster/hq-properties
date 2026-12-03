@@ -19,7 +19,8 @@
 
 	let menuOpen = false;
 
-	$: isLogin = $page.url.pathname === '/login';
+	// After a client-side redirect the path can be '/login/', so ignore a trailing slash.
+	$: isLogin = $page.url.pathname.replace(/\/+$/, '') === '/login';
 	$: isActive = (href: string) =>
 		href === '/' ? $page.url.pathname === '/' : $page.url.pathname.startsWith(href);
 
