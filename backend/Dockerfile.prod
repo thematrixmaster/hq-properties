@@ -23,7 +23,10 @@ FROM ${BASE_IMAGE} AS api-builder
 WORKDIR /home/api
 COPY . .
 COPY --from=api-cacher /volume/target target
-COPY --from=api-cacher /root/.cargo /root/.cargo
+# Cargo's home (downloaded crate sources) is $CARGO_HOME, which clux/muslrust
+# moved from /root/.cargo to /opt/cargo. COPY --from can't read the other
+# stage's env, so the path is spelled out; update it if the image moves it again.
+COPY --from=api-cacher /opt/cargo /opt/cargo
 
 # Build our application.
 ARG BINARY
