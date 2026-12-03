@@ -6,7 +6,7 @@ extern crate rocket;
 extern crate rocket_cors;
 
 use std::error::Error;
-use rocket::http::Method;
+use rocket::http::{Method, Status};
 
 use rocket::fs::{ FileServer, relative };
 use rocket::{catch, catchers, get, routes, Build, Request, Rocket};
@@ -32,6 +32,23 @@ fn unauthorized(_req: &Request) -> Json<ApiError> {
 #[catch(404)]
 fn not_found(_req: &Request) -> Json<ApiError> {
     Json(ApiError { details: "Not found.".to_string() })
+}
+
+#[catch(413)]
+fn payload_too_large(_req: &Request) -> Json<ApiError> {
+    Json(ApiError { details: "That file is too large (max 10 MB).".to_string() })
+}
+
+#[catch(422)]
+fn unprocessable_entity(_req: &Request) -> Json<ApiError> {
+    Json(ApiError { details: "Some fields are missing or invalid.".to_string() })
+}
+
+/// Keeps every remaining error (400, 415, 500, ...) in the same JSON shape the
+/// admin panel expects, instead of Rocket's HTML error page.
+#[catch(default)]
+fn default_catcher(status: Status, _req: &Request) -> Json<ApiError> {
+    Json(ApiError { details: status.reason().unwrap_or("Something went wrong.").to_string() })
 }
 
 fn run_migrations(connection: &mut impl MigrationHarness<Pg>) -> Result<(), Box<dyn Error + Send + Sync + 'static>> {
@@ -62,7 +79,7 @@ fn make_rocket() -> Rocket<Build> {
             uploads::upload
         ])
         .manage(auth::LoginThrottle::default())
-        .register("/", catchers![unauthorized, not_found])
+        .register("/", catchers![unauthorized, not_found, payload_too_large, unprocessable_entity, default_catcher])
 }
 
 #[rocket::main]
