@@ -8,7 +8,7 @@ use crate::make_rocket;
 use rocket::local::asynchronous::Client;
 use rocket::http::{Status, ContentType};
 
-static DB_LOCK: parking_lot::Mutex<()> = parking_lot::const_mutex(());
+use crate::tests::DB_LOCK;
 
 fn make_new_review(body: Option<String>) -> NewReview {
     let b = body
@@ -29,6 +29,7 @@ macro_rules! run_test {
 
         rocket::async_test(async move {
             let $client = Client::tracked(make_rocket()).await.expect("Rocket client");
+            crate::tests::login_as_admin(&$client).await;
             let db = DbConn::get_one($client.rocket()).await;
             let $conn = db.expect("failed to get database connection for testing");
             Review::delete_all(&$conn).await.expect("failed to delete all reviews for testing");

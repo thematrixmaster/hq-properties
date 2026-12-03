@@ -1,0 +1,28 @@
+FROM node:18.9-alpine
+
+RUN npm install -g pnpm@8
+
+WORKDIR /app
+
+COPY package*.json pnpm-lock.yaml* ./
+
+RUN pnpm i
+
+COPY . .
+
+ENV NODE_ENV production
+
+RUN pnpm run build && pnpm prune --prod
+
+FROM node:18.9-slim
+
+WORKDIR /app
+
+COPY --from=0 /app/build ./build
+COPY --from=0 /app/node_modules ./node_modules
+COPY --from=0 /app/package.json ./
+
+ENV NODE_ENV production
+EXPOSE 3000
+
+CMD ["node", "-r", "dotenv/config", "./build"]

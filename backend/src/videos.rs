@@ -11,6 +11,7 @@ use rocket::serde::{json::Json, Serialize, Deserialize};
 use rocket::response::status::{NotFound, Created, NoContent};
 
 use super::{DbConn, ApiError};
+use crate::auth::Admin;
 
 #[derive(Queryable, Selectable, Serialize, Deserialize)]
 #[serde(crate = "rocket::serde")]
@@ -126,7 +127,7 @@ pub async fn get_all(
 }
 
 #[post("/", format = "json", data = "<post>")]
-pub async fn new(conn: DbConn, post: Json<NewVideo>) -> Result<Created<Json<Video>>, Json<ApiError>> {
+pub async fn new(_admin: Admin, conn: DbConn, post: Json<NewVideo>) -> Result<Created<Json<Video>>, Json<ApiError>> {
     Video::insert(post.into_inner(), &conn)
         .await
         .map(|a| Created::new("/").body(Json(a)))
@@ -136,7 +137,7 @@ pub async fn new(conn: DbConn, post: Json<NewVideo>) -> Result<Created<Json<Vide
 }
 
 #[delete("/<id>")]
-pub async fn destroy(conn: DbConn, id: i32) -> Result<NoContent, NotFound<Json<ApiError>>> {
+pub async fn destroy(_admin: Admin, conn: DbConn, id: i32) -> Result<NoContent, NotFound<Json<ApiError>>> {
     Video::delete_with_id(id, &conn) 
         .await
         .map(|_| NoContent)

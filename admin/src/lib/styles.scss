@@ -1,0 +1,390 @@
+@import '@fontsource/karla/400.css';
+@import '@fontsource/karla/700.css';
+@import '@fontsource/karla/800.css';
+
+/* Design tokens shared with the public site (frontend/src/routes/styles.scss). */
+:root {
+	--font-body: 'Karla', system-ui, sans-serif;
+	--color-black: #000000;
+	--color-white: #ffffff;
+	--color-bg-0: #232020;
+	--color-bg-1: #232020b2;
+	--color-bg-2: #333333;
+	--color-theme-1: #2f80ed;
+	--color-theme-2: #fb000b;
+	--color-theme-3: #13a93d;
+	--color-text: rgba(255, 255, 255, 1);
+	--color-text-muted: rgba(255, 255, 255, 0.6);
+	--color-line: rgba(255, 255, 255, 0.12);
+	--color-glass: rgba(255, 255, 255, 0.05);
+	--color-glass-strong: rgba(255, 255, 255, 0.1);
+	--color-pending: #f2b134;
+	--sidebar-width: 15rem;
+	/* Buttons share the public site's 0.25rem radius; panels are square-cornered
+	   like the public site's testimonial and listing cards. */
+	--radius: 0.25rem;
+	--radius-card: 0;
+	/* One spacing scale, so pages don't each invent their own gaps. */
+	--gap-xs: 0.35rem;
+	--gap-sm: 0.6rem;
+	--gap: 1rem;
+	--gap-md: 1.5rem;
+	--gap-lg: 2.5rem;
+	--page-pad-x: 3rem;
+	--page-pad-y: 2.5rem;
+	--content-max: 78rem;
+	/* Fixed column for the kind pill, so names line up down the list even
+	   though "Message" and "Buyer" are different widths. */
+	--pill-col: 7rem;
+}
+
+@media (max-width: 1024px) {
+	:root {
+		--page-pad-x: 1.75rem;
+		--page-pad-y: 1.75rem;
+	}
+}
+@media (max-width: 600px) {
+	:root {
+		--page-pad-x: 1.1rem;
+		--page-pad-y: 1.25rem;
+	}
+}
+
+/* The public site scales its root font with the viewport. The admin scales more
+   gently, between 14px and 16px, so lists stay dense on a laptop but are still
+   legible on a phone. */
+html {
+	font: clamp(14px, 0.45vw + 12.6px, 16px) var(--font-body);
+	box-sizing: border-box;
+	-webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: inherit;
+}
+
+/* Nothing should be able to push a page wider than the viewport. */
+img,
+video {
+	max-width: 100%;
+	height: auto;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	overflow-wrap: break-word;
+	color: var(--color-text);
+	background-color: var(--color-bg-0);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	font-feature-settings: 'kern', 'liga', 'clig', 'calt';
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+	padding: 0;
+	color: inherit;
+	text-rendering: optimizeLegibility;
+}
+
+h1 {
+	font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2rem);
+	font-weight: 900;
+	line-height: 1.1;
+	margin: 0;
+}
+
+h2 {
+	font-size: 1.5rem;
+	font-weight: 800;
+	margin: 0;
+}
+
+h3 {
+	font-size: 1rem;
+	font-weight: 600;
+	margin: 0;
+}
+
+p {
+	font-size: 1rem;
+	line-height: 1.55;
+	margin: 0 0 1rem 0;
+}
+
+a {
+	color: var(--color-text);
+}
+a:hover {
+	color: var(--color-theme-1);
+}
+
+.muted {
+	color: var(--color-text-muted);
+}
+
+/* Logo, as on the public site */
+.logo {
+	display: flex;
+	flex-direction: column;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: var(--color-text);
+
+	& .name {
+		font-weight: 800;
+		font-size: 1.7rem;
+		line-height: 1;
+	}
+	& .sub {
+		font-weight: 700;
+		font-size: 0.95rem;
+		margin-top: 0.2rem;
+	}
+	& .tag {
+		align-self: flex-start;
+		margin-top: 0.6rem;
+		padding: 0.1rem 0.5rem;
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 2px;
+		border: 0.11rem solid var(--color-text);
+	}
+}
+
+/* Glass panel, matching frontend ReviewCard/ListingCard: square corners, no
+   border, 5% white over blur. */
+.card {
+	background: var(--color-glass);
+	backdrop-filter: blur(10px);
+	border: 1px solid var(--color-line);
+	border-radius: var(--radius-card);
+	padding: var(--gap) var(--gap-md);
+}
+/* Cards that are really row containers manage their own padding. */
+.card.flush {
+	padding: 0;
+}
+
+/* Buttons: primary blue, ghost secondary with white outline, danger red */
+button,
+.button {
+	cursor: pointer;
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	justify-content: center;
+	padding: 0.5rem 1.25rem;
+	font: inherit;
+	font-weight: 700;
+	font-size: 0.95rem;
+	color: var(--color-text);
+	border: 0.11rem solid transparent;
+	border-radius: var(--radius);
+	background: var(--color-theme-1);
+	text-decoration: none;
+	/* Labels wrap rather than overflow; buttons never exceed their container. */
+	max-width: 100%;
+	white-space: normal;
+	text-align: center;
+	transition: box-shadow 0.15s, background 0.15s, opacity 0.15s;
+
+	&:hover:not(:disabled) {
+		color: var(--color-text);
+		box-shadow: 0 0 0 0.07rem var(--color-text) inset;
+	}
+	&:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+	&:focus-visible {
+		outline: 2px solid var(--color-theme-1);
+		outline-offset: 2px;
+	}
+}
+button.secondary,
+.button.secondary {
+	background: var(--color-glass-strong);
+	border-color: var(--color-text);
+}
+button.ghost {
+	background: none;
+	border-color: transparent;
+	color: var(--color-text-muted);
+	&:hover:not(:disabled) {
+		color: var(--color-text);
+		box-shadow: none;
+		background: var(--color-glass-strong);
+	}
+}
+button.danger {
+	background: none;
+	border-color: var(--color-theme-2);
+	color: #ff6b6b;
+	&:hover:not(:disabled) {
+		background: var(--color-theme-2);
+		color: var(--color-text);
+		box-shadow: none;
+	}
+}
+button.success {
+	background: var(--color-theme-3);
+}
+button.small {
+	padding: 0.3rem 0.8rem;
+	font-size: 0.85rem;
+}
+
+/* Form fields: underlined inputs like the public site's forms */
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	margin-bottom: 1.25rem;
+
+	& > label,
+	& > .label {
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 1px;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+	&:focus-within > label {
+		color: var(--color-theme-1);
+	}
+}
+input[type='text'],
+input[type='password'],
+input[type='email'],
+textarea {
+	width: 100%;
+	padding: 0.5rem 0 0.35rem 0;
+	font: inherit;
+	font-size: 1rem;
+	color: inherit;
+	background: none;
+	outline: none;
+	border: none;
+	border-bottom: 0.11rem solid var(--color-text);
+
+	&:focus {
+		border-color: var(--color-theme-1);
+	}
+}
+textarea {
+	padding: 0.6rem 0.75rem;
+	line-height: 1.5;
+	resize: vertical;
+	border: 0.11rem solid var(--color-text);
+	backdrop-filter: blur(0.5rem);
+}
+.checkbox {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	cursor: pointer;
+	& input {
+		width: 1rem;
+		height: 1rem;
+		accent-color: var(--color-theme-1);
+	}
+}
+
+/* Truncating text inside a grid or flex track: `min-width: 0` is what actually
+   lets the track shrink, otherwise the row overflows instead of ellipsing. */
+.truncate {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Status pills */
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.15rem 0.6rem;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	border-radius: 999px;
+	border: 1px solid currentColor;
+	white-space: nowrap;
+	flex: none;
+	justify-self: start;
+	align-self: center;
+
+	&::before {
+		content: '';
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: currentColor;
+	}
+	&.pending {
+		color: var(--color-pending);
+	}
+	&.published {
+		color: #3ddc75;
+	}
+	&.contact {
+		color: #8ab8ff;
+	}
+	&.buyer {
+		color: #b79cff;
+	}
+	&.seller {
+		color: #ffa36b;
+	}
+}
+
+/* Segmented tabs / filter chips */
+.tabs {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+
+	& button {
+		background: none;
+		border-color: var(--color-line);
+		color: var(--color-text-muted);
+		font-weight: 700;
+		&.active {
+			color: var(--color-text);
+			border-color: var(--color-text);
+			background: var(--color-glass-strong);
+		}
+	}
+	& .count {
+		font-size: 0.75rem;
+		padding: 0 0.4rem;
+		border-radius: 999px;
+		background: var(--color-theme-1);
+		color: var(--color-text);
+	}
+}
+
+.empty {
+	text-align: center;
+	padding: 3rem 1rem;
+	color: var(--color-text-muted);
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}

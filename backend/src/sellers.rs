@@ -11,6 +11,8 @@ use rocket::serde::{json::Json, Deserialize, Serialize};
 use rocket::response::status::{Created, NoContent, NotFound};
 
 use super::{DbConn, ApiError};
+use crate::auth::Admin;
+use crate::notify;
 
 #[derive(Queryable, Selectable, Serialize, Deserialize)]
 #[serde(crate = "rocket::serde")]
@@ -104,7 +106,7 @@ impl Seller {
 }
 
 #[get("/<id>")]
-pub async fn get(conn: DbConn, id: i32) -> Result<Json<Seller>, NotFound<Json<ApiError>>> {
+pub async fn get(_admin: Admin, conn: DbConn, id: i32) -> Result<Json<Seller>, NotFound<Json<ApiError>>> {
     Seller::get_with_id(id, &conn)
         .await
         .map(Json)
@@ -117,6 +119,7 @@ pub async fn get(conn: DbConn, id: i32) -> Result<Json<Seller>, NotFound<Json<Ap
 
 #[get("/?<limit>&<offset>")]
 pub async fn get_all(
+    _admin: Admin,
     conn: DbConn,
     limit: Option<u8>,
     offset: Option<u32>,
@@ -139,16 +142,33 @@ pub async fn get_all(
 
 #[post("/", format = "json", data = "<seller>")]
 pub async fn new(conn: DbConn, seller: Json<NewSeller>) -> Result<Created<Json<Seller>>, Json<ApiError>> {
-    Seller::insert(seller.into_inner(), &conn)
+    let s = Seller::insert(seller.into_inner(), &conn)
         .await
-        .map(|a| Created::new("/").body(Json(a)))
-        .map_err(|e| {
-            Json(ApiError { details: e.to_string() })
-        })
+        .map_err(|e| Json(ApiError { details: e.to_string() }))?;
+
+    notify::send(
+        format!("Seller's guide request: {}, {}", s.address, s.city),
+        format!(
+            "Someone downloaded the seller's guide on hqproperties.ca:\n\n{}\n\nView in admin: {}\n",
+            notify::fields(&[
+                ("Name", Some(format!("{} {}", s.first_name, s.last_name).as_str())),
+                ("Email", Some(s.email.as_str())),
+                ("Phone", s.phone.as_deref()),
+                ("Address", Some(s.address.as_str())),
+                ("Postal code", s.postal_code.as_deref()),
+                ("City", Some(s.city.as_str())),
+                ("Selling", Some(s.sell_period.as_str())),
+                ("Other", s.other.as_deref()),
+            ]),
+            notify::admin_url("/inbox"),
+        ),
+    );
+
+    Ok(Created::new("/").body(Json(s)))
 }
 
 #[delete("/<id>")]
-pub async fn destroy(conn: DbConn, id: i32) -> Result<NoContent, NotFound<Json<ApiError>>> {
+pub async fn destroy(_admin: Admin, conn: DbConn, id: i32) -> Result<NoContent, NotFound<Json<ApiError>>> {
     Seller::delete_with_id(id, &conn) 
         .await
         .map(|_| NoContent)

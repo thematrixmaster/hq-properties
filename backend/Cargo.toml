@@ -11,9 +11,12 @@ openssl = "*"
 dotenvy = "0.15.0"
 diesel-derive-enum = { version = "2.0.1", features = ["postgres"] }
 diesel = { version = "2.1.0", features = ["postgres", "chrono", "r2d2"] }
-rocket = { version = "0.5.0", "features"=["json"] }
+rocket = { version = "0.5.0", "features"=["json", "secrets"] }
 rocket_sync_db_pools = { version = "0.1.0", features = ["diesel_postgres_pool"] }
 chrono = { version = "0.4.20", default-features = false, features = ["clock", "std", "serde"] }
+argon2 = "0.5"
+uuid = { version = "1", features = ["v4"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-native-tls", "hostname"] }
 
 csv = { version = "1.2.2", optional = true }
 notify = { version = "6.0.0", features = ["serde"], optional = true }
@@ -21,12 +24,6 @@ reqwest = { version = "0.11", features = ["blocking", "json"], optional = true }
 
 diesel_migrations = { version = "2.1.0", features = ["postgres"], optional = true }
 termion = { version = "*", optional = true }
-
-[dependencies.rocket_contrib]
-version = "0.4.10"
-default-features = false
-features = ["json"]
-optional = true
 
 [dependencies.rocket_cors]
 git = "https://github.com/lawliet89/rocket_cors"
@@ -37,7 +34,7 @@ optional = true
 path = "src/lib.rs"
 
 [features]
-build-api = ["rocket_contrib", "rocket_cors", "diesel_migrations"]
+build-api = ["rocket_cors", "diesel_migrations"]
 build-fw = ["csv", "notify", "reqwest"]
 build-seed_db = ["termion"]
 

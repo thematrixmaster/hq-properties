@@ -8,6 +8,10 @@ pub mod videos;
 pub mod contact;
 pub mod buyers;
 pub mod sellers;
+pub mod auth;
+pub mod admin;
+pub mod notify;
+pub mod uploads;
 
 use std::env;
 use dotenvy::dotenv;

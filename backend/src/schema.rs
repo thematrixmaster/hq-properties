@@ -83,6 +83,7 @@ diesel::table! {
         anonymous -> Bool,
         published -> Bool,
         created_at -> Timestamp,
+        updated_at -> Timestamp,
     }
 }
 

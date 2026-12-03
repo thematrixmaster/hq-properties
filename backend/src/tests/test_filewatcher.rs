@@ -9,7 +9,7 @@ use crate::rocket;
 use crate::make_rocket;
 use rocket::local::asynchronous::Client;
 
-static DB_LOCK: parking_lot::Mutex<()> = parking_lot::const_mutex(());
+use crate::tests::DB_LOCK;
 
 fn make_new_listing_img(id: i32, listing_id: i32, url: Option<String>, priority: Option<i16>) -> NewListingImage {
     let u = 

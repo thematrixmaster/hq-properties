@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+.dockerignore
+Dockerfile.prod
+build
+.svelte-kit
+.vscode
+.git
+.gitignore
+.eslintrc.cjs
+.prettierrc
+README.md
