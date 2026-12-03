@@ -1,9 +1,9 @@
 use std::fs;
-use backend_api::*;
+// Import library items by name: a glob import of backend_api once pulled in its
+// `notify` module (email alerts), which clashed with the `notify` crate below.
+use backend_api::{FileWatcherError, upsert_listings, upsert_listing_images};
 use backend_api::listings::{NewListing, MarketStatus, NewListingImage};
-// `::notify` is the file-watching crate; plain `notify` would also match
-// backend_api::notify (email alerts), pulled in by the glob import above.
-use ::notify::{RecommendedWatcher, RecursiveMode, Watcher, Config};
+use notify::{RecommendedWatcher, RecursiveMode, Watcher, Config};
 
 use chrono::NaiveDateTime;
 use rocket::serde::Deserialize;
